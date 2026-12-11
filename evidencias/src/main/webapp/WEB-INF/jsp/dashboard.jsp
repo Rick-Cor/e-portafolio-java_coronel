@@ -697,6 +697,17 @@
             color: #030712;
         }
 
+        .file-link.apk {
+            background: rgba(52, 211, 153, 0.12);
+            color: #34d399;
+            border-color: rgba(52, 211, 153, 0.35);
+        }
+
+        .file-link.apk:hover {
+            background: #34d399;
+            color: #030712;
+        }
+
         .file-link.empty {
             background: transparent;
             color: var(--text-muted);
@@ -1393,16 +1404,29 @@
                                         <td>
                                             <c:choose>
                                                 <c:when test="${not empty e.imagenUrl and e.imagenUrl ne '#'}">
-                                                    <a href="${fn:escapeXml(e.imagenUrl)}" target="_blank" rel="noopener noreferrer" class="file-link" title="${fn:escapeXml(e.imagenUrl)}">
-                                                        <c:choose>
-                                                            <c:when test="${fn:endsWith(fn:toLowerCase(e.imagenUrl), '.pdf')}">
+                                                    <c:set var="eUrlLower" value="${fn:toLowerCase(e.imagenUrl)}" />
+                                                    <c:choose>
+                                                        <c:when test="${fn:endsWith(eUrlLower, '.apk')}">
+                                                            <a href="${fn:escapeXml(e.imagenUrl)}" download class="file-link apk" title="${fn:escapeXml(e.imagenUrl)}">
+                                                                APK ⬇
+                                                            </a>
+                                                        </c:when>
+                                                        <c:when test="${fn:endsWith(eUrlLower, '.pdf')}">
+                                                            <a href="${fn:escapeXml(e.imagenUrl)}" target="_blank" rel="noopener noreferrer" class="file-link" title="${fn:escapeXml(e.imagenUrl)}">
                                                                 PDF ↗
-                                                            </c:when>
-                                                            <c:otherwise>
+                                                            </a>
+                                                        </c:when>
+                                                        <c:when test="${fn:endsWith(eUrlLower, '.png') or fn:endsWith(eUrlLower, '.jpg') or fn:endsWith(eUrlLower, '.jpeg') or fn:endsWith(eUrlLower, '.webp') or fn:endsWith(eUrlLower, '.gif')}">
+                                                            <a href="${fn:escapeXml(e.imagenUrl)}" target="_blank" rel="noopener noreferrer" class="file-link" title="${fn:escapeXml(e.imagenUrl)}">
                                                                 IMAGEN ↗
-                                                            </c:otherwise>
-                                                        </c:choose>
-                                                    </a>
+                                                            </a>
+                                                        </c:when>
+                                                        <c:otherwise>
+                                                            <a href="${fn:escapeXml(e.imagenUrl)}" target="_blank" rel="noopener noreferrer" class="file-link" title="${fn:escapeXml(e.imagenUrl)}">
+                                                                ARCHIVO ↗
+                                                            </a>
+                                                        </c:otherwise>
+                                                    </c:choose>
                                                 </c:when>
                                                 <c:otherwise>
                                                     <span class="file-link empty">Sin archivo</span>
@@ -1686,13 +1710,13 @@
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label" for="crear_archivo">Archivo / Evidencia (PDF, Imagen)</label>
+                    <label class="form-label" for="crear_archivo">Archivo / Evidencia (PDF, Imagen, APK)</label>
                     <input type="file"
                            id="crear_archivo"
                            name="archivo"
                            class="form-control"
-                           accept=".pdf,image/png,image/jpeg,image/jpg,image/webp" />
-                    <span class="file-hint">Formatos soportados: PDF, PNG, JPG, WEBP. Opcional.</span>
+                           accept=".pdf,.apk,application/vnd.android.package-archive,image/png,image/jpeg,image/jpg,image/webp" />
+                    <span class="file-hint">Formatos soportados: PDF, PNG, JPG, WEBP, APK (máx. 150 MB). Opcional.</span>
                 </div>
             </div>
 
@@ -1749,9 +1773,9 @@
                            id="edit_archivo"
                            name="archivo"
                            class="form-control"
-                           accept=".pdf,image/png,image/jpeg,image/jpg,image/webp" />
+                           accept=".pdf,.apk,application/vnd.android.package-archive,image/png,image/jpeg,image/jpg,image/webp" />
                     <span id="edit_archivo_actual" class="file-hint" style="color: var(--neon-cyan);"></span>
-                    <span class="file-hint">Déjalo vacío si deseas mantener el archivo actual.</span>
+                    <span class="file-hint">Formatos soportados: PDF, PNG, JPG, WEBP, APK (máx. 150 MB). Déjalo vacío si deseas mantener el archivo actual.</span>
                 </div>
             </div>
 

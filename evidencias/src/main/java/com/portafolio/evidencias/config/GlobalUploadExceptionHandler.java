@@ -13,7 +13,7 @@ public class GlobalUploadExceptionHandler {
                                                  RedirectAttributes redirectAttributes) {
         redirectAttributes.addFlashAttribute(
                 "mensajeError",
-                "El archivo seleccionado supera el tamaño máximo permitido (máx. 4 MB para foto/icono y 15 MB para evidencias)."
+                "El archivo seleccionado supera el tamaño máximo permitido (máx. 4 MB para foto/icono y 150 MB para evidencias)."
         );
         return "redirect:/dashboard";
     }

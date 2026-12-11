@@ -383,6 +383,6 @@ public class PortafolioController {
         if (original == null || original.isEmpty()) {
             return "archivo_" + System.currentTimeMillis();
         }
-        return Paths.get(original).getFileName().toString().replaceAll("[\\\\/:*?\"<>|]", "_");
+        return Paths.get(original).getFileName().toString().replaceAll("[\\\\/:*?\"<>|#%]", "_");
     }
 }

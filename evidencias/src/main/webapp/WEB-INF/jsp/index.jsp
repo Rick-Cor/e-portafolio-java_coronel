@@ -1180,6 +1180,12 @@
             color: var(--neon-cyan);
         }
 
+        .file-badge-icon.apk {
+            background: rgba(52, 211, 153, 0.14);
+            border: 1px solid rgba(52, 211, 153, 0.4);
+            color: #34d399;
+        }
+
         .file-badge-icon.other {
             background: rgba(139, 92, 246, 0.15);
             border: 1px solid rgba(139, 92, 246, 0.35);
@@ -1850,6 +1856,7 @@
                         <c:set var="urlLower" value="${fn:toLowerCase(item.imagenUrl)}" />
                         <c:set var="tieneArchivo" value="${not empty item.imagenUrl and item.imagenUrl ne '#'}" />
                         <c:set var="esPdf" value="${tieneArchivo and fn:endsWith(urlLower, '.pdf')}" />
+                        <c:set var="esApk" value="${tieneArchivo and fn:endsWith(urlLower, '.apk')}" />
                         <c:set var="esImagen" value="${tieneArchivo and (fn:endsWith(urlLower, '.png') or fn:endsWith(urlLower, '.jpg') or fn:endsWith(urlLower, '.jpeg') or fn:endsWith(urlLower, '.webp') or fn:endsWith(urlLower, '.gif'))}" />
 
                         <div class="evidence-row-card"
@@ -1858,6 +1865,9 @@
                                 <c:choose>
                                     <c:when test="${esPdf}">
                                         <div class="file-badge-icon pdf">PDF</div>
+                                    </c:when>
+                                    <c:when test="${esApk}">
+                                        <div class="file-badge-icon apk">APK</div>
                                     </c:when>
                                     <c:when test="${esImagen}">
                                         <div class="file-badge-icon img">IMG</div>
@@ -1887,12 +1897,23 @@
                                                 Vista Previa
                                             </button>
                                         </c:if>
-                                        <a href="${fn:escapeXml(item.imagenUrl)}"
-                                           target="_blank"
-                                           rel="noopener noreferrer"
-                                           class="btn-open-file">
-                                            Ver Archivo ↗
-                                        </a>
+                                        <c:choose>
+                                            <c:when test="${esApk}">
+                                                <a href="${fn:escapeXml(item.imagenUrl)}"
+                                                   download
+                                                   class="btn-open-file">
+                                                    Descargar APK ⬇
+                                                </a>
+                                            </c:when>
+                                            <c:otherwise>
+                                                <a href="${fn:escapeXml(item.imagenUrl)}"
+                                                   target="_blank"
+                                                   rel="noopener noreferrer"
+                                                   class="btn-open-file">
+                                                    Ver Archivo ↗
+                                                </a>
+                                            </c:otherwise>
+                                        </c:choose>
                                     </c:when>
                                     <c:otherwise>
                                         <span class="no-file-chip">Sin adjunto</span>
