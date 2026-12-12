@@ -7,6 +7,7 @@ import com.portafolio.evidencias.model.Usuario;
 import com.portafolio.evidencias.repository.EvidenciaRepository;
 import com.portafolio.evidencias.repository.UsuarioRepository;
 import com.portafolio.evidencias.service.AparienciaService;
+import com.portafolio.evidencias.service.EvidenciasStorageService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.CacheControl;
@@ -21,10 +22,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -44,8 +41,8 @@ public class PortafolioController {
     @Autowired
     private AparienciaService aparienciaService;
 
-    // Directorio donde se guardan físicamente los archivos de evidencias subidos
-    private static final String CARPETA_SUBIDAS = "src/main/resources/static/evidencias/";
+    @Autowired
+    private EvidenciasStorageService evidenciasStorageService;
 
     // --- Ordenamiento seguro por número de semana e ID ---
     private List<Evidencia> ordenarEvidenciasSeguro(List<Evidencia> listaOriginal) {
@@ -277,20 +274,18 @@ public class PortafolioController {
 
         try {
             if (archivo != null && !archivo.isEmpty()) {
-                String nombreLimpio = limpiarNombreArchivo(archivo.getOriginalFilename());
-                Path rutaDestino = Paths.get(CARPETA_SUBIDAS).toAbsolutePath().normalize();
-                Files.createDirectories(rutaDestino);
-
-                Path archivoFinal = rutaDestino.resolve(nombreLimpio);
-                Files.copy(archivo.getInputStream(), archivoFinal, StandardCopyOption.REPLACE_EXISTING);
-
-                evidencia.setImagenUrl("/evidencias/" + nombreLimpio);
+                String urlGuardada = evidenciasStorageService.guardarArchivo(
+                        archivo, null, url -> evidenciaRepository.countByImagenUrl(url) > 0
+                );
+                evidencia.setImagenUrl(urlGuardada);
             } else if (evidencia.getImagenUrl() == null || evidencia.getImagenUrl().trim().isEmpty()) {
                 evidencia.setImagenUrl("#");
             }
 
             evidenciaRepository.save(evidencia);
             redirectAttributes.addFlashAttribute("mensajeExito", "Evidencia registrada correctamente.");
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("mensajeError", e.getMessage());
         } catch (Exception e) {
             e.printStackTrace();
             redirectAttributes.addFlashAttribute("mensajeError", "Error al guardar la evidencia: " + e.getMessage());
@@ -317,27 +312,32 @@ public class PortafolioController {
             Optional<Evidencia> evidenciaOpt = evidenciaRepository.findById(id);
             if (evidenciaOpt.isPresent()) {
                 Evidencia evidencia = evidenciaOpt.get();
+                String urlAnterior = evidencia.getImagenUrl();
                 evidencia.setSemana(semana);
                 evidencia.setTitulo(titulo);
                 evidencia.setDescripcion(descripcion);
 
                 // Si se adjuntó un nuevo archivo, se reemplaza la URL
                 if (archivo != null && !archivo.isEmpty()) {
-                    String nombreLimpio = limpiarNombreArchivo(archivo.getOriginalFilename());
-                    Path rutaDestino = Paths.get(CARPETA_SUBIDAS).toAbsolutePath().normalize();
-                    Files.createDirectories(rutaDestino);
-
-                    Path archivoFinal = rutaDestino.resolve(nombreLimpio);
-                    Files.copy(archivo.getInputStream(), archivoFinal, StandardCopyOption.REPLACE_EXISTING);
-
-                    evidencia.setImagenUrl("/evidencias/" + nombreLimpio);
+                    String nuevaUrl = evidenciasStorageService.guardarArchivo(
+                            archivo, urlAnterior, url -> evidenciaRepository.countByImagenUrl(url) > 0
+                    );
+                    evidencia.setImagenUrl(nuevaUrl);
                 }
 
                 evidenciaRepository.save(evidencia);
+
+                if (urlAnterior != null && !urlAnterior.equals(evidencia.getImagenUrl())
+                        && evidenciaRepository.countByImagenUrl(urlAnterior) == 0) {
+                    evidenciasStorageService.eliminarArchivoSiExiste(urlAnterior);
+                }
+
                 redirectAttributes.addFlashAttribute("mensajeExito", "Evidencia actualizada correctamente.");
             } else {
                 redirectAttributes.addFlashAttribute("mensajeError", "La evidencia con ID " + id + " no existe.");
             }
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("mensajeError", e.getMessage());
         } catch (Exception e) {
             e.printStackTrace();
             redirectAttributes.addFlashAttribute("mensajeError", "Error al actualizar la evidencia: " + e.getMessage());
@@ -357,8 +357,15 @@ public class PortafolioController {
         }
 
         try {
-            if (evidenciaRepository.existsById(id)) {
+            Optional<Evidencia> evidenciaOpt = evidenciaRepository.findById(id);
+            if (evidenciaOpt.isPresent()) {
+                String urlAnterior = evidenciaOpt.get().getImagenUrl();
                 evidenciaRepository.deleteById(id);
+
+                if (urlAnterior != null && evidenciaRepository.countByImagenUrl(urlAnterior) == 0) {
+                    evidenciasStorageService.eliminarArchivoSiExiste(urlAnterior);
+                }
+
                 redirectAttributes.addFlashAttribute("mensajeExito", "Evidencia eliminada correctamente.");
             } else {
                 redirectAttributes.addFlashAttribute("mensajeError", "La evidencia a eliminar no existe.");
@@ -376,13 +383,5 @@ public class PortafolioController {
     public String cerrarSesion(HttpSession session) {
         session.invalidate();
         return "redirect:/";
-    }
-
-    // Limpia el nombre del archivo para evitar caracteres problemáticos
-    private String limpiarNombreArchivo(String original) {
-        if (original == null || original.isEmpty()) {
-            return "archivo_" + System.currentTimeMillis();
-        }
-        return Paths.get(original).getFileName().toString().replaceAll("[\\\\/:*?\"<>|#%]", "_");
     }
 }

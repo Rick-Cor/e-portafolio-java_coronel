@@ -708,6 +708,28 @@
             color: #030712;
         }
 
+        .file-link.zip {
+            background: rgba(251, 191, 36, 0.12);
+            color: #fbbf24;
+            border-color: rgba(251, 191, 36, 0.38);
+        }
+
+        .file-link.zip:hover {
+            background: #fbbf24;
+            color: #030712;
+        }
+
+        .file-link.rar {
+            background: rgba(192, 132, 252, 0.14);
+            color: #c084fc;
+            border-color: rgba(192, 132, 252, 0.4);
+        }
+
+        .file-link.rar:hover {
+            background: #c084fc;
+            color: #030712;
+        }
+
         .file-link.empty {
             background: transparent;
             color: var(--text-muted);
@@ -1411,6 +1433,16 @@
                                                                 APK ⬇
                                                             </a>
                                                         </c:when>
+                                                        <c:when test="${fn:endsWith(eUrlLower, '.zip')}">
+                                                            <a href="${fn:escapeXml(e.imagenUrl)}" download class="file-link zip" title="${fn:escapeXml(e.imagenUrl)}">
+                                                                ZIP ⬇
+                                                            </a>
+                                                        </c:when>
+                                                        <c:when test="${fn:endsWith(eUrlLower, '.rar')}">
+                                                            <a href="${fn:escapeXml(e.imagenUrl)}" download class="file-link rar" title="${fn:escapeXml(e.imagenUrl)}">
+                                                                RAR ⬇
+                                                            </a>
+                                                        </c:when>
                                                         <c:when test="${fn:endsWith(eUrlLower, '.pdf')}">
                                                             <a href="${fn:escapeXml(e.imagenUrl)}" target="_blank" rel="noopener noreferrer" class="file-link" title="${fn:escapeXml(e.imagenUrl)}">
                                                                 PDF ↗
@@ -1710,13 +1742,13 @@
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label" for="crear_archivo">Archivo / Evidencia (PDF, Imagen, APK)</label>
+                    <label class="form-label" for="crear_archivo">Archivo / Evidencia (PDF, Imagen, APK, ZIP, RAR)</label>
                     <input type="file"
                            id="crear_archivo"
                            name="archivo"
                            class="form-control"
-                           accept=".pdf,.apk,application/vnd.android.package-archive,image/png,image/jpeg,image/jpg,image/webp" />
-                    <span class="file-hint">Formatos soportados: PDF, PNG, JPG, WEBP, APK (máx. 150 MB). Opcional.</span>
+                           accept=".pdf,.apk,.zip,.rar,application/vnd.android.package-archive,application/zip,application/x-zip-compressed,application/vnd.rar,application/x-rar-compressed,image/png,image/jpeg,image/jpg,image/webp,image/gif" />
+                    <span class="file-hint">Formatos soportados: PDF, PNG, JPG, WEBP, GIF, APK, ZIP, RAR (máx. 150 MB). Opcional.</span>
                 </div>
             </div>
 
@@ -1773,9 +1805,9 @@
                            id="edit_archivo"
                            name="archivo"
                            class="form-control"
-                           accept=".pdf,.apk,application/vnd.android.package-archive,image/png,image/jpeg,image/jpg,image/webp" />
+                           accept=".pdf,.apk,.zip,.rar,application/vnd.android.package-archive,application/zip,application/x-zip-compressed,application/vnd.rar,application/x-rar-compressed,image/png,image/jpeg,image/jpg,image/webp,image/gif" />
                     <span id="edit_archivo_actual" class="file-hint" style="color: var(--neon-cyan);"></span>
-                    <span class="file-hint">Formatos soportados: PDF, PNG, JPG, WEBP, APK (máx. 150 MB). Déjalo vacío si deseas mantener el archivo actual.</span>
+                    <span class="file-hint">Formatos soportados: PDF, PNG, JPG, WEBP, GIF, APK, ZIP, RAR (máx. 150 MB). Déjalo vacío si deseas mantener el archivo actual.</span>
                 </div>
             </div>
 
@@ -1956,6 +1988,7 @@
         document.getElementById('edit_semana').value = semana;
         document.getElementById('edit_titulo').value = titulo;
         document.getElementById('edit_descripcion').value = desc;
+        document.getElementById('edit_archivo').value = '';
 
         const archivoHint = document.getElementById('edit_archivo_actual');
         if (archivo && archivo !== '#') {

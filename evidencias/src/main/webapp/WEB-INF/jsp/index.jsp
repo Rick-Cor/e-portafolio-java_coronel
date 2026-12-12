@@ -1186,6 +1186,18 @@
             color: #34d399;
         }
 
+        .file-badge-icon.zip {
+            background: rgba(251, 191, 36, 0.14);
+            border: 1px solid rgba(251, 191, 36, 0.42);
+            color: #fbbf24;
+        }
+
+        .file-badge-icon.rar {
+            background: rgba(192, 132, 252, 0.15);
+            border: 1px solid rgba(192, 132, 252, 0.42);
+            color: #c084fc;
+        }
+
         .file-badge-icon.other {
             background: rgba(139, 92, 246, 0.15);
             border: 1px solid rgba(139, 92, 246, 0.35);
@@ -1857,6 +1869,8 @@
                         <c:set var="tieneArchivo" value="${not empty item.imagenUrl and item.imagenUrl ne '#'}" />
                         <c:set var="esPdf" value="${tieneArchivo and fn:endsWith(urlLower, '.pdf')}" />
                         <c:set var="esApk" value="${tieneArchivo and fn:endsWith(urlLower, '.apk')}" />
+                        <c:set var="esZip" value="${tieneArchivo and fn:endsWith(urlLower, '.zip')}" />
+                        <c:set var="esRar" value="${tieneArchivo and fn:endsWith(urlLower, '.rar')}" />
                         <c:set var="esImagen" value="${tieneArchivo and (fn:endsWith(urlLower, '.png') or fn:endsWith(urlLower, '.jpg') or fn:endsWith(urlLower, '.jpeg') or fn:endsWith(urlLower, '.webp') or fn:endsWith(urlLower, '.gif'))}" />
 
                         <div class="evidence-row-card"
@@ -1868,6 +1882,12 @@
                                     </c:when>
                                     <c:when test="${esApk}">
                                         <div class="file-badge-icon apk">APK</div>
+                                    </c:when>
+                                    <c:when test="${esZip}">
+                                        <div class="file-badge-icon zip">ZIP</div>
+                                    </c:when>
+                                    <c:when test="${esRar}">
+                                        <div class="file-badge-icon rar">RAR</div>
                                     </c:when>
                                     <c:when test="${esImagen}">
                                         <div class="file-badge-icon img">IMG</div>
@@ -1903,6 +1923,20 @@
                                                    download
                                                    class="btn-open-file">
                                                     Descargar APK ⬇
+                                                </a>
+                                            </c:when>
+                                            <c:when test="${esZip}">
+                                                <a href="${fn:escapeXml(item.imagenUrl)}"
+                                                   download
+                                                   class="btn-open-file">
+                                                    Descargar ZIP ⬇
+                                                </a>
+                                            </c:when>
+                                            <c:when test="${esRar}">
+                                                <a href="${fn:escapeXml(item.imagenUrl)}"
+                                                   download
+                                                   class="btn-open-file">
+                                                    Descargar RAR ⬇
                                                 </a>
                                             </c:when>
                                             <c:otherwise>

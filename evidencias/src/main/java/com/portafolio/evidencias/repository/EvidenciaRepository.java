@@ -7,4 +7,5 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface EvidenciaRepository extends JpaRepository<Evidencia, Long> {
     // Con solo extender JpaRepository, ya tenemos acceso a métodos como save(), findAll(), deleteById(), etc.
+    long countByImagenUrl(String imagenUrl);
 }
